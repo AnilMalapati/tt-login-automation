@@ -1,0 +1,4 @@
+{
+  "_comment": "Exact strategy names (template_name) of YOUR own Live Auto deployments to pause/resume. Edit via PR.",
+  "strategies": []
+}

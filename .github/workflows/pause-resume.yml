@@ -1,0 +1,45 @@
+name: Tradetron Pause/Resume
+
+# Public repo: logs show counts only; names go to Telegram only.
+# Triggered by cron-job.org (workflow_dispatch API), e.g.
+#   Tue 18:00 IST -> action=pause, apply=true
+#   Wed 18:00 IST -> action=resume, apply=true
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'pause or resume the strategies in pause_list.json'
+        required: true
+        type: choice
+        options: [pause, resume]
+      apply:
+        description: 'true = really change status, false = dry run'
+        required: true
+        default: 'false'
+        type: choice
+        options: ['false', 'true']
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Chrome + ChromeDriver
+        uses: browser-actions/setup-chrome@v1
+      - run: pip install -r requirements.txt
+      - name: Pause/resume
+        env:
+          TRADETRON_EMAIL: ${{ secrets.TRADETRON_EMAIL }}
+          TRADETRON_PASSWORD: ${{ secrets.TRADETRON_PASSWORD }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ACTION: ${{ inputs.action }}
+          APPLY: ${{ inputs.apply }}
+        run: |
+          FLAG=""; [ "$APPLY" = "true" ] && FLAG="--apply"
+          python tradetron_pause_resume.py --action "$ACTION" $FLAG
