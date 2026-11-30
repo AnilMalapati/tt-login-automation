@@ -2,9 +2,9 @@
 """
 Tradetron - pause / resume a fixed list of your own deployments (Telegram confirm).
 
-  python tradetron_pause_resume.py --action pause            # DRY RUN (default)
-  python tradetron_pause_resume.py --action pause --apply    # really pauses
-  python tradetron_pause_resume.py --action resume --apply
+  python tradetron_pause_resume.py --action pause --ids 123,456          # DRY RUN
+  python tradetron_pause_resume.py --action pause --ids 123,456 --apply  # really pauses
+  python tradetron_pause_resume.py --action resume --ids 123,456 --apply
 
 Uses the dashboard's own call: POST api/deployments/{id}/status
   pause  -> {"status": "Paused", "exchange": <row exchange>}
@@ -12,7 +12,7 @@ Uses the dashboard's own call: POST api/deployments/{id}/status
 Open positions are left untouched (Tradetron Pause only stops the strategy).
 
 Only deployments that are yours (not shared), not archived, whose template_name
-is listed in pause_list.json. Pause skips ones already Paused/Exited; resume
+has an id passed via --ids (kept in the cron-job.org job, not in the repo). Pause skips ones already Paused/Exited; resume
 only touches ones currently Paused.
 
 PRIVACY: public repo -> logs show counts only. Names go to Telegram only.
@@ -66,6 +66,7 @@ def telegram(token, chat, text):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--action", choices=["pause", "resume"], required=True)
+    ap.add_argument("--ids", required=True, help="comma-separated deployment ids")
     ap.add_argument("--apply", action="store_true", help="really change status (default: dry run)")
     args = ap.parse_args()
     load_dotenv(os.path.join(_HERE, ".env"))
@@ -73,9 +74,9 @@ def main():
     password = os.getenv("TRADETRON_PASSWORD", "").strip()
     token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
     chat = os.getenv("TELEGRAM_CHAT_ID", "").strip()
-    names = {n.strip().lower() for n in json.load(open(os.path.join(_HERE, "pause_list.json")))["strategies"]}
+    names = {x.strip() for x in args.ids.replace("\n", ",").split(",") if x.strip()}
     if not names:
-        log("pause_list.json has no strategies - nothing to do.")
+        log("No deployment ids given - nothing to do.")
         sys.exit(0)
 
     driver = build_driver(headless=True)
@@ -85,8 +86,8 @@ def main():
         rows = all_deployments(driver)
         mine = [d for d in rows if not d.get("is_shared")
                 and str(d.get("status", "")).lower() != "archived"
-                and str(d.get("template_name", "")).strip().lower() in names]
-        found = {str(d["template_name"]).strip().lower() for d in mine}
+                and str(d.get("id")) in names]
+        found = {str(d["id"]) for d in mine}
         missing = sorted(names - found)
         want = "Paused" if args.action == "pause" else "Start"
         todo, skipped = [], []
@@ -124,7 +125,7 @@ def main():
         if skipped:
             lines += [f"Skipped (already in target state): {len(skipped)}"] + [f"  - {d['template_name']} [{d.get('status')}]" for d in skipped]
         if missing:
-            lines += ["Not found on dashboard: " + ", ".join(missing)]
+            lines += ["Ids not found (or archived/shared): " + ", ".join(missing)]
             code = 1
         if token and chat:
             telegram(token, chat, "\n".join(l for l in lines if l is not None))
