@@ -26,11 +26,8 @@ try:
                 found.setdefault(u, ctx)
     for s in srcs:
         r = d.execute_async_script("const done=arguments[1];fetch(arguments[0]).then(async r=>done(await r.text())).catch(e=>done(''))", s)
-        for m in re.finditer(r"(?:status:\s*[\"'](?:PAUSED|ACTIVE|RESUME|PAUSE|LIVE)[\"']|Pp\([^)]{0,50}\)|\bPAUSE[D]?\b[\"']?\s*[:,=)])", r or ""):
-            ctx = re.sub(r"\s+", " ", r[max(0, m.start()-200):m.end()+200])
-            log(f"API {ctx}")
-        for m in re.finditer(r"confirmAct|doAction|runAction|act\(\s*['\"](?:pause|resume)", r or ""):
-            ctx = re.sub(r"\s+", " ", r[max(0, m.start()-100):m.end()+300])
-            log(f"ACT {ctx}")
+        for m in re.finditer(r"(?:canPauseRow|canResumeRow|canReactivateRow|canAct)\(?\)?\s*[\{:]|get(?:\s+)?canPauseRow|canPauseRow\(\)\{", r or ""):
+            ctx = re.sub(r"\s+", " ", r[max(0, m.start()-50):m.end()+420])
+            log(f"CAN {ctx}")
 finally:
     d.quit()
