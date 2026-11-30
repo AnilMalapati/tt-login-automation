@@ -26,8 +26,8 @@ try:
                 found.setdefault(u, ctx)
     for s in srcs:
         r = d.execute_async_script("const done=arguments[1];fetch(arguments[0]).then(async r=>done(await r.text())).catch(e=>done(''))", s)
-        for m in re.finditer(r"(?:canPauseRow|canResumeRow|canReactivateRow|canAct)\(?\)?\s*[\{:]|get(?:\s+)?canPauseRow|canPauseRow\(\)\{", r or ""):
-            ctx = re.sub(r"\s+", " ", r[max(0, m.start()-50):m.end()+420])
+        for m in re.finditer(r"(?:[,;]\$r=|function \$r\(|[,;]na=|function na\(|[ ,;]\$r\s*=\s*)", r or ""):
+            ctx = re.sub(r"\s+", " ", r[max(0, m.start()-20):m.end()+330])
             log(f"CAN {ctx}")
 finally:
     d.quit()
