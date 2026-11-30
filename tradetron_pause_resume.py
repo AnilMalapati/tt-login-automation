@@ -12,7 +12,7 @@ Uses the dashboard's own call: POST api/deployments/{id}/status
 Open positions are left untouched (Tradetron Pause only stops the strategy).
 
 Only deployments that are yours (not shared), not archived, whose template_name
-has an id passed via --ids (kept in the cron-job.org job, not in the repo). Pause skips ones already Paused/Exited; resume
+has an id passed via --ids (kept in the cron-job.org job, not in the repo). Pause skips only ones already Paused (Exited ones ARE paused, on request); resume
 only touches ones currently Paused.
 
 PRIVACY: public repo -> logs show counts only. Names go to Telegram only.
@@ -93,7 +93,7 @@ def main():
         todo, skipped = [], []
         for d in mine:
             st = str(d.get("status", ""))
-            if args.action == "pause" and st.lower() in ("paused", "exited"):
+            if args.action == "pause" and st.lower() == "paused":
                 skipped.append(d)
             elif args.action == "resume" and st.lower() != "paused":
                 skipped.append(d)
