@@ -24,8 +24,13 @@ try:
             if len(u) < 90:
                 ctx = re.sub(r"\s+", " ", r[max(0, m.start()-60):m.end()+80])
                 found.setdefault(u, ctx)
-    for u, c in sorted(found.items())[:60]:
-        log(f"ROUTE {u} || {c[:200]}")
-    log(f"{len(found)} candidates")
+    for s in srcs:
+        r = d.execute_async_script("const done=arguments[1];fetch(arguments[0]).then(async r=>done(await r.text())).catch(e=>done(''))", s)
+        for m in re.finditer(r"api/deployments[^\"'`]{0,40}", r or ""):
+            ctx = re.sub(r"\s+", " ", r[max(0, m.start()-120):m.end()+220])
+            log(f"API {ctx}")
+        for m in re.finditer(r"confirmAct|doAction|runAction|act\(\s*['\"](?:pause|resume)", r or ""):
+            ctx = re.sub(r"\s+", " ", r[max(0, m.start()-100):m.end()+300])
+            log(f"ACT {ctx}")
 finally:
     d.quit()
