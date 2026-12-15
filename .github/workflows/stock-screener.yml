@@ -5,6 +5,10 @@ name: Stock Screener (52-week high, dry run)
 # Triggered by hand now; a cron-job.org trigger can be added later (no GitHub
 # `schedule:` on purpose, same as the other workflows).
 on:
+  # TEMPORARY: lets the test branch run before the workflow is on main. Remove before merge.
+  push:
+    branches: [claude/stock-screener]
+    paths: ['stock_screener.py', '.github/workflows/stock-screener.yml']
   workflow_dispatch:
     inputs:
       limit:
