@@ -1,0 +1,26 @@
+name: Backtest 52-week-high system
+
+# Public repo: aggregate backtest statistics of a generic rule set only
+# (no account data, no per-stock picks). Report also goes to Telegram.
+on:
+  # TEMPORARY test-branch trigger. Remove before merge.
+  push:
+    branches: [claude/stock-screener]
+    paths: ['backtest_52w.py', '.github/workflows/backtest-52w.yml']
+  workflow_dispatch:
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements-screener.txt
+      - name: Run backtest
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python backtest_52w.py
