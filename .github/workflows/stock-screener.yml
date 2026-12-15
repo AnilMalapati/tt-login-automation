@@ -1,0 +1,31 @@
+name: Stock Screener (52-week high, dry run)
+
+# Public repo: this workflow logs COUNTS ONLY and uploads no artifacts.
+# The ranked picks go to Telegram only. Dry run: sends nothing to Tradetron.
+# Triggered by hand now; a cron-job.org trigger can be added later (no GitHub
+# `schedule:` on purpose, same as the other workflows).
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: 'Debug: only the first N symbols (0 = all)'
+        required: false
+        default: '0'
+
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install -r requirements-screener.txt
+      - name: Run screener
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          LIMIT: ${{ inputs.limit }}
+        run: python stock_screener.py --limit "${LIMIT:-0}"
