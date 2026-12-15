@@ -6,7 +6,7 @@ on:
   # TEMPORARY test-branch trigger. Remove before merge.
   push:
     branches: [claude/stock-screener]
-    paths: ['backtest_52w.py', '.github/workflows/backtest-52w.yml']
+    paths: ['backtest_variants.py', 'backtest_52w.py', '.github/workflows/backtest-52w.yml']
   workflow_dispatch:
 
 jobs:
@@ -23,4 +23,4 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python backtest_52w.py
+        run: python backtest_variants.py
